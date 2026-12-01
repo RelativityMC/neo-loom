@@ -152,6 +152,7 @@ public class MinecraftLibraryProvider {
 		if (processorManager == null) {
 			return libraries;
 		}
+
 		final LibraryContext libraryContext = new LibraryContext(minecraftProvider.getVersionInfo(), getTargetRuntimeJavaVersion());
 		return processorManager.processLibraries(libraries, libraryContext);
 	}
