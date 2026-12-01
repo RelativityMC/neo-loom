@@ -36,6 +36,7 @@ import org.gradle.api.artifacts.Dependency;
 import org.gradle.api.artifacts.ExternalModuleDependency;
 import org.gradle.api.artifacts.ModuleDependency;
 import org.gradle.api.provider.Provider;
+import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.loom.LoomGradleExtension;
 import net.fabricmc.loom.configuration.providers.BundleMetadata;
@@ -54,14 +55,19 @@ public class MinecraftLibraryProvider {
 
 	private final Project project;
 	private final MinecraftProvider minecraftProvider;
-	private final LibraryProcessorManager processorManager;
+	private final @Nullable LibraryProcessorManager processorManager;
 
 	private final List<Dependency> collectedDependencies = new ArrayList<>();
 
 	public MinecraftLibraryProvider(MinecraftProvider minecraftProvider, Project project) {
 		this.project = project;
 		this.minecraftProvider = minecraftProvider;
-		this.processorManager = new LibraryProcessorManager(platform, project.getRepositories(), LoomGradleExtension.get(project).getLibraryProcessors().get(), getEnabledProcessors());
+
+		if (GradleUtils.getBooleanProperty(project, Constants.Properties.DISABLE_LIBRARY_PROCESSORS)) {
+			this.processorManager = null;
+		} else {
+			this.processorManager = new LibraryProcessorManager(platform, project.getRepositories(), LoomGradleExtension.get(project).getLibraryProcessors().get(), getEnabledProcessors());
+		}
 	}
 
 	private List<String> getEnabledProcessors() {
@@ -143,6 +149,10 @@ public class MinecraftLibraryProvider {
 	}
 
 	protected List<Library> processLibraries(List<Library> libraries) {
+		if (processorManager == null) {
+			return libraries;
+		}
+
 		final LibraryContext libraryContext = new LibraryContext(minecraftProvider.getVersionInfo(), getTargetRuntimeJavaVersion());
 		return processorManager.processLibraries(libraries, libraryContext);
 	}
