@@ -44,6 +44,7 @@ public final class StringConstantPatcher extends ClassVisitor {
 	private static final String LAUNCH_HANDLER_OUTPUT_CLASS_FILE = "net/minecraft/client/main/Main.class";
 
 	private static final String DETECTED_VERSION = "net/minecraft/DetectedVersion";
+	private static final String DEV_UTIL = "net/minecraft/util/DevUtil";
 	private static final String MINECRAFT = "net/minecraft/client/Minecraft";
 
 	private StringConstantPatcher(ClassVisitor next, Map<String, String> constantChanges) {
@@ -92,7 +93,7 @@ public final class StringConstantPatcher extends ClassVisitor {
 	 * <p>See <a href="https://github.com/architectury/architectury-loom/issues/299">issue #299</a>
 	 */
 	public static ClassVisitor forFmlLoader(ClassVisitor next, TrRemapper remapper) {
-		return forRemapping(next, remapper, DETECTED_VERSION);
+		return forRemapping(next, remapper, DETECTED_VERSION, DEV_UTIL);
 	}
 
 	/**
