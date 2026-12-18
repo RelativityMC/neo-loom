@@ -1,10 +1,10 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' apply false
-	id 'net.fabricmc.fabric-loom-remap' apply false
+	id 'org.relativitymc.neo-loom' apply false
+	id 'org.relativitymc.neo-loom-remap' apply false
 }
 
 def remapped = providers.gradleProperty('remapped').isPresent()
-apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+apply plugin: remapped ? 'org.relativitymc.neo-loom-remap' : 'org.relativitymc.neo-loom'
 
 if (providers.gradleProperty('split').isPresent()) {
 	loom.splitEnvironmentSourceSets()

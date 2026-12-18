@@ -43,7 +43,7 @@ class DownloadTaskTest extends DownloadTest implements GradleProjectTestTrait {
 		def gradle = gradleProject(project: "minimalBase", version: version)
 		gradle.buildGradle.text = """
                 plugins {
-                    id 'net.fabricmc.fabric-loom-remap' apply false
+                    id 'org.relativitymc.neo-loom-remap' apply false
                 }
 
                 tasks.register("download", net.fabricmc.loom.task.DownloadTask) {

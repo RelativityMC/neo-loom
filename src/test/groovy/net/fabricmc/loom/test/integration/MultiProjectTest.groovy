@@ -82,7 +82,7 @@ class MultiProjectTest extends Specification implements GradleProjectTestTrait {
                     }
                 }
 
-                apply plugin: 'net.fabricmc.fabric-loom-remap'
+                apply plugin: 'org.relativitymc.neo-loom-remap'
 
                 version = '1.0.0'
                 dependencies {

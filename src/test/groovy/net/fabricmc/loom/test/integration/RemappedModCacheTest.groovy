@@ -91,11 +91,11 @@ class RemappedModCacheTest extends Specification implements GradleProjectTestTra
 		}.join("\n")
 		gradle.buildGradle.text = """
                 plugins {
-                    id 'net.fabricmc.fabric-loom-remap' apply false
+                    id 'org.relativitymc.neo-loom-remap' apply false
                 }
 
                 subprojects {
-                    apply plugin: 'net.fabricmc.fabric-loom-remap'
+                    apply plugin: 'org.relativitymc.neo-loom-remap'
 
                     dependencies {
                         minecraft "com.mojang:minecraft:1.21.11"
