@@ -57,6 +57,8 @@ public class MinecraftLibraryProvider {
 	private final MinecraftProvider minecraftProvider;
 	private final @Nullable LibraryProcessorManager processorManager;
 
+	private final List<Dependency> collectedDependencies = new ArrayList<>();
+
 	public MinecraftLibraryProvider(MinecraftProvider minecraftProvider, Project project) {
 		this.project = project;
 		this.minecraftProvider = minecraftProvider;
@@ -134,7 +136,7 @@ public class MinecraftLibraryProvider {
 	 * When Gradle is writing dependency verification metadata, we need to resolve all libraries across all platforms,
 	 * to ensure that they are captured.
 	 */
-	private void resolveAllLibraries() {
+	protected void resolveAllLibraries() {
 		project.getLogger().info("Resolving all libraries for dependency verification metadata generation");
 
 		final List<Library> libraries = MinecraftLibraryHelper.getAllLibraries(minecraftProvider.getVersionInfo());
@@ -146,7 +148,7 @@ public class MinecraftLibraryProvider {
 		detachedConfiguration.getFiles();
 	}
 
-	private List<Library> processLibraries(List<Library> libraries) {
+	protected List<Library> processLibraries(List<Library> libraries) {
 		if (processorManager == null) {
 			return libraries;
 		}
@@ -168,7 +170,7 @@ public class MinecraftLibraryProvider {
 		return JavaVersion.current();
 	}
 
-	private void applyClientLibrary(Library library) {
+	protected void applyClientLibrary(Library library) {
 		switch (library.target()) {
 		case COMPILE -> addLibrary(Constants.Configurations.MINECRAFT_CLIENT_COMPILE_LIBRARIES, library);
 		case RUNTIME -> addLibrary(Constants.Configurations.MINECRAFT_CLIENT_RUNTIME_LIBRARIES, library);
@@ -177,7 +179,7 @@ public class MinecraftLibraryProvider {
 		}
 	}
 
-	private void applyServerLibrary(Library library) {
+	protected void applyServerLibrary(Library library) {
 		switch (library.target()) {
 		case COMPILE -> addLibrary(Constants.Configurations.MINECRAFT_SERVER_COMPILE_LIBRARIES, library);
 		case RUNTIME -> addLibrary(Constants.Configurations.MINECRAFT_SERVER_RUNTIME_LIBRARIES, library);
@@ -192,6 +194,8 @@ public class MinecraftLibraryProvider {
 
 		String configuration = LoomGradleExtension.get(project).disableObfuscation() ? Constants.Configurations.LOCAL_RUNTIME : "modLocalRuntime";
 		project.getDependencies().add(configuration, dependency);
+
+		this.collectedDependencies.add(dependency.copy());
 	}
 
 	private void addLibrary(String configuration, Library library) {
@@ -206,5 +210,13 @@ public class MinecraftLibraryProvider {
 		if (created instanceof ModuleDependency md) {
 			md.setTransitive(false);
 		}
+
+		if (created != null) {
+			this.collectedDependencies.add(created.copy());
+		}
+	}
+
+	protected List<Dependency> getCollectedDependencies() {
+		return List.copyOf(this.collectedDependencies);
 	}
 }

@@ -46,3 +46,16 @@ index 7c55a60..0d02420 100644
  	}
  
  	public static String version(Project project, String alias) {
+diff --git a/build-logic/src/main/groovy/fabric-api.loom.gradle b/build-logic/src/main/groovy/fabric-api.loom.gradle
+index b35bc309e..f93798458 100644
+--- a/build-logic/src/main/groovy/fabric-api.loom.gradle
++++ b/build-logic/src/main/groovy/fabric-api.loom.gradle
+@@ -2,7 +2,7 @@ import net.fabricmc.loom.task.tool.ModEnigmaTask
+ import net.fabricmc.fabric.impl.build.FabricApiBuildUtils
+
+ plugins {
+-		id "net.fabricmc.fabric-loom"
++		id "org.relativitymc.neo-loom"
+ }
+
+ loom {

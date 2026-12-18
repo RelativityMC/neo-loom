@@ -67,10 +67,11 @@ public record RemappedSpecContext(
 	public static RemappedSpecContext create(RemappedProjectView projectView) {
 		AsyncCache<List<FabricModJson>> fmjCache = new AsyncCache<>();
 		ProjectDependencyMods projectMods = ProjectDependencyMods.create(projectView);
+		List<FabricModJson> extraTransformingMods = projectView.getExtraTransformingMods();
 		return new RemappedSpecContext(
-				getDependentMods(projectView, fmjCache, projectMods),
+				SpecContext.distinctSorted(Stream.concat(getDependentMods(projectView, fmjCache, projectMods).stream(), extraTransformingMods.stream()).toList()),
 				projectView.getMods(),
-				getCompileRuntimeMods(projectView, fmjCache, projectMods),
+				Stream.concat(getCompileRuntimeMods(projectView, fmjCache, projectMods).stream(), extraTransformingMods.stream().map(fabricModJson -> new ModHolder(fabricModJson, true))).toList(),
 				projectView.getProductionNamespace()
 		);
 	}

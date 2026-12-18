@@ -241,7 +241,7 @@ public abstract class LoomGradleExtensionImpl extends LoomGradleExtensionApiImpl
 				final List<Path> jars = switch (mappingsNamespace) {
 				case NAMED -> getNamedMinecraftProvider().getMinecraftJarPaths();
 				case INTERMEDIARY -> getIntermediaryMinecraftProvider().getMinecraftJarPaths();
-				case OFFICIAL, CLIENT_OFFICIAL, SERVER_OFFICIAL -> getMinecraftProvider().getMinecraftJars();
+				case OFFICIAL, CLIENT_OFFICIAL, SERVER_OFFICIAL, SRG, MOJANG_MAPPINGS -> getMinecraftProvider().getMinecraftJars();
 				};
 
 				return getProject().files(jars.stream().map(Path::toFile).toList());

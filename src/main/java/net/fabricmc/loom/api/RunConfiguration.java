@@ -75,6 +75,8 @@ public interface RunConfiguration extends Named {
 
 	/**
 	 * The environment (or side) to run, usually client or server.
+	 *
+	 * <p>Neo Loom: can be any of the run template name in forge mode
 	 */
 	Property<String> getRuntimeEnvironment();
 
@@ -152,6 +154,13 @@ public interface RunConfiguration extends Named {
 	 * <p>Only supported by Gradle runs. This does not affect IDE runs that launch Java directly.
 	 */
 	Property<Boolean> getMixinAgent();
+
+	/**
+	 * Whether to use Forge run templates.
+	 *
+	 * <p>In most cases you want to keep this enabled.
+	 */
+	Property<Boolean> getUseForgeRunTemplates();
 
 	default void inherit(RunConfiguration parent) {
 		getJvmArguments().addAll(parent.getJvmArguments());

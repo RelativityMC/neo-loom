@@ -27,6 +27,7 @@ package net.fabricmc.loom.configuration.processors.speccontext;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,10 +40,14 @@ import org.gradle.api.artifacts.ResolvedArtifact;
 import org.gradle.api.artifacts.component.ComponentIdentifier;
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier;
 import org.gradle.api.attributes.Usage;
+import org.jspecify.annotations.Nullable;
 
 import net.fabricmc.loom.util.fmj.FabricModJson;
 import net.fabricmc.loom.util.fmj.FabricModJsonFactory;
 import net.fabricmc.loom.util.fmj.FabricModJsonSource;
+import net.fabricmc.loom.util.fmj.ModMetadataFabricModJson;
+
+import dev.architectury.loom.metadata.PartialArtifactExtendedModMetadata;
 
 /// Resolves source mod metadata without accessing the producing project's Gradle model.
 /// Reuse one instance across classpath resolutions within a single project configuration.
@@ -96,6 +101,12 @@ public final class ModMetadataResolver {
 			ResolvedArtifact modJson = componentArtifacts.findFirst(ModMetadataArtifactType.METADATA).orElse(null);
 
 			if (modJson == null) {
+				FabricModJson partialModMetadata = readPartialModMetadata(entry.getKey(), componentArtifacts);
+
+				if (partialModMetadata != null) {
+					mods.add(partialModMetadata);
+				}
+
 				continue;
 			}
 
@@ -104,6 +115,29 @@ public final class ModMetadataResolver {
 		}
 
 		return List.copyOf(mods);
+	}
+
+	private @Nullable FabricModJson readPartialModMetadata(ProjectComponentIdentifier identifier, ResolvedModMetadataArtifacts artifacts) {
+		Map<String, Path> resources = new LinkedHashMap<>();
+		Set<String> acccessWideners = new HashSet<>();
+
+		for (ResolvedArtifact artifact : artifacts.getAll(ModMetadataArtifactType.CLASS_TWEAKER, ModMetadataArtifactType.PROVIDED_JAVADOC)) {
+			Path resource = artifact.getFile().toPath();
+			resources.put(artifact.getClassifier(), resource);
+			ModMetadata.readConfigurationInput(project, resource);
+		}
+
+		for (ResolvedArtifact artifact : artifacts.getAll(ModMetadataArtifactType.CLASS_TWEAKER)) {
+			acccessWideners.add(artifact.getClassifier());
+		}
+
+		if (acccessWideners.isEmpty()) {
+			return null;
+		}
+
+		PartialArtifactExtendedModMetadata modMetadata = new PartialArtifactExtendedModMetadata("project " + identifier.getProjectPath(), acccessWideners);
+		FabricModJsonSource.FileMapSource source = new FabricModJsonSource.FileMapSource(resources);
+		return new ModMetadataFabricModJson(modMetadata, source);
 	}
 
 	private FabricModJson readModMetadata(ResolvedArtifact modJson, ResolvedModMetadataArtifacts artifacts) {

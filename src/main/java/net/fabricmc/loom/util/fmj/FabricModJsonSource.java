@@ -31,6 +31,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
+
 import net.fabricmc.loom.util.ZipUtils;
 
 /// Reads resources from a mod stored as a ZIP, directory, source resource roots,
@@ -70,7 +72,11 @@ public interface FabricModJsonSource {
 		}
 	}
 
-	record SourceSetSource(Path fabricModJsonPath, List<Path> resourceRoots) implements FabricModJsonSource {
+	record SourceSetSource(@Nullable Path fabricModJsonPath, List<Path> resourceRoots, @Nullable String fallbackModID) implements FabricModJsonSource {
+		public SourceSetSource(@Nullable Path fabricModJsonPath, List<Path> resourceRoots) {
+			this(fabricModJsonPath, resourceRoots, null);
+		}
+
 		public SourceSetSource {
 			resourceRoots = List.copyOf(resourceRoots);
 		}
@@ -82,7 +88,7 @@ public interface FabricModJsonSource {
 
 		/// Resolves a resource using the captured metadata path and resource-root order.
 		public Path resolve(String path) throws IOException {
-			if (FabricModJsonFactory.FABRIC_MOD_JSON.equals(path)) {
+			if (FabricModJsonFactory.FABRIC_MOD_JSON.equals(path) && fabricModJsonPath != null) {
 				return fabricModJsonPath;
 			}
 

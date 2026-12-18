@@ -70,9 +70,23 @@ public final class ModMetadata {
 		}
 
 		Path metadataFile = source.fabricModJsonPath();
-		FabricModJson mod = readModJson(project, metadataFile, source);
+		FabricModJson mod;
+
+		if (metadataFile != null) {
+			mod = readModJson(project, metadataFile, source);
+		} else {
+			mod = FabricModJsonFactory.createFromResourceRoots(source.resourceRoots());
+		}
+
+		if (mod == null) {
+			return List.of();
+		}
+
 		List<PublishArtifact> artifacts = new ArrayList<>();
-		artifacts.add(new ModMetadataArtifact(metadataFile.toFile(), ModMetadataArtifactType.METADATA, "metadata"));
+
+		if (metadataFile != null) {
+			artifacts.add(new ModMetadataArtifact(metadataFile.toFile(), ModMetadataArtifactType.METADATA, "metadata"));
+		}
 
 		for (String classTweaker : mod.getClassTweakers().keySet()) {
 			artifacts.add(resourceArtifact(source, classTweaker, ModMetadataArtifactType.CLASS_TWEAKER));
@@ -110,7 +124,8 @@ public final class ModMetadata {
 		}
 
 		List<Path> resourceRoots = SourceSetHelper.getResourceRoots(resourceSourceSets);
-		return Optional.of(new FabricModJsonSource.SourceSetSource(metadataFile.toPath(), resourceRoots));
+		String mangledResourceRoots = SourceSetHelper.mangleResourceRoots(resourceSourceSets);
+		return Optional.of(new FabricModJsonSource.SourceSetSource(metadataFile.toPath(), resourceRoots, mangledResourceRoots));
 	}
 
 	private static ModMetadataArtifact resourceArtifact(FabricModJsonSource.SourceSetSource source, String path, ModMetadataArtifactType type) {
