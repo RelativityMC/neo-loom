@@ -35,7 +35,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.StringJoiner;
 
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathExpressionException;
@@ -339,24 +338,5 @@ public final class SourceSetHelper {
 		}
 
 		throw new IllegalStateException("SourceSet " + sourceSet.getName() + " has no source directories.");
-	}
-
-	public static String mangleResourceRoots(SourceSet... sourceSets) {
-		final StringJoiner joiner = new StringJoiner("+");
-
-		for (SourceSet sourceSet : sourceSets) {
-			final Project project = SourceSetHelper.getSourceSetProject(sourceSet);
-			final String path = project.getPath();
-			final StringBuilder sb = new StringBuilder(path);
-
-			if (!path.endsWith(":")) {
-				sb.append(':');
-			}
-
-			sb.append(sourceSet.getName());
-			joiner.add(sb.toString());
-		}
-
-		return joiner.toString();
 	}
 }

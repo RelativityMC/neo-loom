@@ -124,8 +124,7 @@ public final class ModMetadata {
 		}
 
 		List<Path> resourceRoots = SourceSetHelper.getResourceRoots(resourceSourceSets);
-		String mangledResourceRoots = SourceSetHelper.mangleResourceRoots(resourceSourceSets);
-		return Optional.of(new FabricModJsonSource.SourceSetSource(metadataFile.toPath(), resourceRoots, mangledResourceRoots));
+		return Optional.of(new FabricModJsonSource.SourceSetSource(metadataFile.toPath(), resourceRoots, "project " + project.getPath()));
 	}
 
 	private static ModMetadataArtifact resourceArtifact(FabricModJsonSource.SourceSetSource source, String path, ModMetadataArtifactType type) {
